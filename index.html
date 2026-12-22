@@ -370,6 +370,50 @@ a{color:var(--blue-dark)}
 .footer-inner{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
 .site-footer a{color:#A9B6D0;text-decoration:none;display:inline-block;padding:8px 0}
 .site-footer a:hover{color:#FAFAFA;text-decoration:underline}
+
+/* ── Self-audit ────────────────────────────────────────── */
+.sa-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:26px 22px;max-width:760px;box-shadow:0 10px 32px rgba(16,24,40,.07);
+}
+@media(min-width:600px){.sa-card{padding:32px 32px}}
+.sa-progress{height:6px;background:var(--blue-soft);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.sa-progress span{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .25s ease}
+.sa-count{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5B6678;margin-bottom:8px}
+.sa-q{font-size:clamp(1.15rem,2.6vw,1.4rem);color:var(--ink);font-weight:700;line-height:1.3;margin-bottom:18px;max-width:none}
+.sa-opts{display:grid;gap:10px}
+.sa-opt{
+  display:block;width:100%;text-align:left;font:inherit;font-size:1rem;color:var(--ink);
+  background:#fff;border:1.5px solid #C9D0DD;border-radius:10px;padding:15px 16px;cursor:pointer;
+  min-height:54px;line-height:1.4;transition:border-color .12s ease,background .12s ease;
+}
+.sa-opt:hover{border-color:var(--blue);background:var(--blue-soft)}
+.sa-opt[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);font-weight:650}
+.sa-back,.sa-retake{
+  margin-top:16px;background:none;border:none;font:inherit;font-size:.95rem;font-weight:600;
+  color:var(--blue-dark);cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px;
+}
+.sa-score-row{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.sa-score{
+  width:104px;height:104px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:2.3rem;font-weight:800;color:var(--ink);background:var(--blue-soft);border:6px solid var(--blue);
+}
+.sa-score small{font-size:.9rem;font-weight:700;color:#5B6678;margin-left:2px;align-self:center;margin-top:12px}
+.sa-score.low{border-color:#D9822B;background:#FDF3E8}
+.sa-score.mid{border-color:#E0B000;background:#FDF8E3}
+.sa-score.high{border-color:#2E9D6A;background:#E9F7F0}
+.sa-summary{margin-top:6px}
+.sa-sub{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-dark);margin:22px 0 10px}
+.sa-leaks{padding-left:22px;display:grid;gap:12px}
+.sa-leaks li{color:var(--body)}
+.sa-leaks strong{color:var(--ink)}
+.sa-fine{font-size:.84rem;color:#5B6678;margin-top:18px}
+.sa-next{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
+.sa-next p{margin-bottom:16px}
+.sa-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sa-sent h4{font-size:1.1rem;color:var(--ink);margin:10px 0 6px}
+.hero-alt{margin-top:14px}
+.hero-alt a{color:#C9D6FF;font-weight:600}
 </style>
 </head>
 
@@ -411,7 +455,77 @@ a{color:var(--blue-dark)}
       <p style="margin-top:28px">
         <a class="btn" href="#audit-form">Get a Free 15-Minute Lead Leak Audit <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
       </p>
+      <p class="hero-alt"><a href="#self-audit">Or take the free 2-minute self-audit &rarr;</a></p>
       <p class="hero-note">No cost, no obligation. Fifteen minutes on the phone. Or call <a href="tel:+17863042378">(786) 304-2378</a>.</p>
+    </div>
+  </section>
+
+  <!-- 1b. SELF-AUDIT (2-minute, self-serve) -->
+  <section class="band-white" id="self-audit" aria-labelledby="sa-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Free 2-minute self-audit</p>
+        <h2 id="sa-h">Is your lead handling leaking?</h2>
+        <p>Eight quick questions. Tap an answer to move on. You get your score and your biggest leaks on screen right away. No email needed to see them.</p>
+      </div>
+
+      <div class="sa-card" id="saCard">
+        <div class="sa-progress" aria-hidden="true"><span id="saBar"></span></div>
+        <p class="sa-count" id="saCount" aria-live="polite"></p>
+        <div id="saQuestion"></div>
+        <button type="button" class="sa-back" id="saBack" hidden>&larr; Back</button>
+      </div>
+
+      <div class="sa-card" id="saResult" hidden tabindex="-1">
+        <div class="sa-score-row">
+          <div class="sa-score" id="saScore"><span id="saScoreNum">0</span><small>/12</small></div>
+          <div>
+            <p class="eyebrow" style="margin-bottom:6px">Your result</p>
+            <h3 id="saBand"></h3>
+            <p id="saSummary" class="sa-summary"></p>
+          </div>
+        </div>
+        <h4 class="sa-sub" id="saLeaksHead">Your biggest leaks</h4>
+        <ol class="sa-leaks" id="saLeaks"></ol>
+        <p class="sa-fine">This is a quick self-check, not a guarantee of anything. It shows where your process depends on someone remembering. It doesn't tell you what that's costing you.</p>
+
+        <div class="sa-next">
+          <div id="saAsk"><h4 class="sa-sub">Want a second set of eyes on it?</h4>
+          <p>Send your results to Andrew and he'll follow up personally for a free 15-minute walkthrough. You'll get a copy of your answers by email too. Or text <a href="sms:+17863042378">(786) 304-2378</a>.</p></div>
+          <form id="saForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="sa-name">Your name</label>
+                <input type="text" id="sa-name" autocomplete="name" required>
+                <p class="field-error" id="sa-e-name"></p>
+              </div>
+              <div class="field">
+                <label for="sa-email">Email</label>
+                <input type="email" id="sa-email" autocomplete="email" inputmode="email" required>
+                <p class="field-error" id="sa-e-email"></p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="sa-phone">Phone <span class="opt">(optional)</span></label>
+                <input type="tel" id="sa-phone" autocomplete="tel" inputmode="tel">
+              </div>
+              <div class="field">
+                <label for="sa-business">Business name <span class="opt">(optional)</span></label>
+                <input type="text" id="sa-business" autocomplete="organization">
+              </div>
+            </div>
+            <input type="text" id="sa-hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="sa-hp">
+            <button type="submit" class="btn" id="saSubmit"><span id="saSubmitLabel">Send my results to Andrew</span> <span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <div class="form-status" id="saStatus" role="alert" aria-live="assertive"></div>
+          </form>
+          <div class="sa-sent" id="saSent" hidden tabindex="-1">
+            <h4>Got it, thanks.</h4>
+            <p>Andrew will reach out personally to set up your 15-minute walkthrough. Check your inbox for a copy of your answers.</p>
+          </div>
+          <button type="button" class="sa-retake" id="saRetake">Retake the self-audit</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -920,6 +1034,228 @@ a{color:var(--blue-dark)}
         'or email info@anotherrealmconsulting.com.');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var ENDPOINT = 'https://bgswqjgswlvdazseyhvu.supabase.co/functions/v1/capture-lead';
+
+  // Q1-Q2 give context (volume, job value). Q3-Q8 are the six Field Guide stages, scored 0/1/2.
+  var QS = [
+    { key: 'volume', q: 'In a normal month, about how many new customer inquiries do you get?',
+      opts: [['Fewer than 10', 'lt10'], ['10 to 30', '10-30'], ['30 to 75', '30-75'], ['More than 75', '75+']] },
+    { key: 'jobvalue', q: 'What is a typical job worth to you?',
+      opts: [['Under $500', 'lt500'], ['$500 to $2,000', '500-2k'], ['$2,000 to $10,000', '2k-10k'], ['More than $10,000', '10k+']] },
+    { key: 'capture', stage: 'Capture', q: 'When someone fills out your website form, calls or messages you, where does it end up?',
+      opts: [['In one place where I see every inquiry', 2], ['Usually somewhere, but spread across email, texts and voicemail', 1], ['Honestly, some probably slip through', 0]] },
+    { key: 'response', stage: 'Response', q: 'How fast does a new inquiry usually get a reply?',
+      opts: [['Within an hour, pretty much every time', 2], ['Same day, when someone gets to it', 1], ['It can take a day or more when we are busy', 0]] },
+    { key: 'followup', stage: 'Follow-up', q: 'A good lead doesn’t answer after your first reply. What happens next?',
+      opts: [['Something reminds us to follow up', 2], ['We follow up if someone remembers', 1], ['We usually move on', 0]] },
+    { key: 'quote', stage: 'Quote follow-up', q: 'After you send a quote or estimate, how do you keep it from going quiet?',
+      opts: [['We track every open quote and follow up', 2], ['We chase some of them by hand', 1], ['We wait for them to call back', 0]] },
+    { key: 'tracking', stage: 'Tracking', q: 'Could you say right now how many open leads you have, and where each one stands?',
+      opts: [['Yes, it’s all in one list', 2], ['Roughly, if I dig through texts and email', 1], ['Not really', 0]] },
+    { key: 'consistency', stage: 'Busy days', q: 'When you’re slammed, on a job or out for the day, what keeps leads from falling through the cracks?',
+      opts: [['Someone else covers it, or alerts and reminders catch it', 2], ['It mostly works, but things slip when it gets busy', 1], ['Nothing really. It depends on me', 0]] }
+  ];
+
+  var LEAK = {
+    capture: ['Inquiries can get lost before anyone sees them.',
+      'When leads land in different inboxes, texts and voicemails, some never get a reply. The fix is one place every inquiry lands, every time.'],
+    response: ['Replies depend on when someone checks messages.',
+      'People who reach out often contact more than one business. An instant alert and an automatic “we got it” reply mean nobody waits on you.'],
+    followup: ['Leads that go quiet get dropped.',
+      'Plenty of good customers simply don’t answer the first reply. A reminder to follow up keeps them from quietly disappearing.'],
+    quote: ['Sent quotes disappear into a black hole.',
+      'If nobody tracks which quotes are still open, the ones that go quiet just fade away. Seeing them in one list is the first step.'],
+    tracking: ['There is no clear picture of where leads stand.',
+      'When status lives in texts and memory, it is hard to know what needs attention today. A simple list of New, Contacted, Quoted, Won and Lost fixes that.'],
+    consistency: ['The whole process depends on one person remembering.',
+      'Busy days are exactly when leads slip. Alerts and reminders that surface untouched leads keep things moving when you can’t.']
+  };
+
+  var answers = {};
+  var idx = 0;
+
+  var card = document.getElementById('saCard');
+  var qBox = document.getElementById('saQuestion');
+  var bar = document.getElementById('saBar');
+  var count = document.getElementById('saCount');
+  var back = document.getElementById('saBack');
+  var result = document.getElementById('saResult');
+
+  function render(focusFirst) {
+    var item = QS[idx];
+    count.textContent = 'Question ' + (idx + 1) + ' of ' + QS.length;
+    bar.style.width = (idx / QS.length * 100) + '%';
+    back.hidden = idx === 0;
+    qBox.innerHTML = '';
+    var h = document.createElement('p');
+    h.className = 'sa-q'; h.id = 'saQText'; h.textContent = item.q;
+    var list = document.createElement('div');
+    list.className = 'sa-opts'; list.setAttribute('role', 'group'); list.setAttribute('aria-labelledby', 'saQText');
+    item.opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sa-opt'; b.textContent = o[0];
+      b.setAttribute('aria-pressed', answers[item.key] && answers[item.key].v === o[1] ? 'true' : 'false');
+      b.addEventListener('click', function () { choose(item, o); });
+      list.appendChild(b);
+    });
+    qBox.appendChild(h); qBox.appendChild(list);
+    if (focusFirst) h.setAttribute('tabindex', '-1'), h.focus({ preventScroll: true });
+  }
+
+  function choose(item, o) {
+    answers[item.key] = { v: o[1], label: o[0] };
+    if (idx < QS.length - 1) { idx++; render(true); }
+    else { showResult(); }
+  }
+
+  back.addEventListener('click', function () { if (idx > 0) { idx--; render(true); } });
+
+  function score() {
+    var s = 0;
+    QS.forEach(function (q) { if (q.stage) s += answers[q.key].v; });
+    return s;
+  }
+
+  var current = null;
+
+  function showResult() {
+    bar.style.width = '100%';
+    var s = score();
+    var low = answers.volume.v === 'lt10';
+    var stages = QS.filter(function (q) { return q.stage; });
+    var weak = stages.filter(function (q) { return answers[q.key].v < 2; })
+      .sort(function (a, b) { return answers[a.key].v - answers[b.key].v; })
+      .slice(0, 3);
+
+    var band, summary, cls;
+    if (s >= 11) {
+      band = 'Your lead handling looks solid';
+      summary = 'You have a disciplined process. There’s no strong reason to change what’s working. If something else in the business is eating your time, that may be a better place to look.';
+      cls = 'high';
+    } else if (s >= 8) {
+      band = 'Mostly working, with a few weak spots';
+      summary = 'Most inquiries are handled well, but a few spots still depend on someone remembering.';
+      cls = 'mid';
+    } else if (s >= 5) {
+      band = 'Real gaps worth fixing';
+      summary = 'Inquiries are coming in, but several steps after that depend on memory and good timing. That’s usually where good jobs slip away.';
+      cls = 'low';
+    } else {
+      band = 'Your process is fragile';
+      summary = 'Right now, whether a lead gets handled depends almost entirely on someone noticing it in time. This is the most common pattern we see, and the most fixable.';
+      cls = 'low';
+    }
+    if (low && s < 11) {
+      summary += ' One more thing: with fewer than 10 inquiries a month, the bigger win may be getting more inquiries in the first place. Tightening follow-up still helps, but it may not be the first fix.';
+    }
+
+    document.getElementById('saScoreNum').textContent = s;
+    var ring = document.getElementById('saScore');
+    ring.className = 'sa-score ' + cls;
+    ring.setAttribute('aria-label', 'Score ' + s + ' out of 12');
+    document.getElementById('saBand').textContent = band;
+    document.getElementById('saSummary').textContent = summary;
+
+    var ol = document.getElementById('saLeaks');
+    ol.innerHTML = '';
+    document.getElementById('saLeaksHead').hidden = weak.length === 0;
+    weak.forEach(function (q) {
+      var li = document.createElement('li');
+      var st = document.createElement('strong'); st.textContent = LEAK[q.key][0] + ' ';
+      li.appendChild(st); li.appendChild(document.createTextNode(LEAK[q.key][1]));
+      ol.appendChild(li);
+    });
+
+    current = { score: s, band: band, weak: weak.map(function (q) { return q.stage; }) };
+    card.hidden = true;
+    result.hidden = false;
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('saRetake').addEventListener('click', function () {
+    answers = {}; idx = 0; current = null;
+    result.hidden = true; card.hidden = false;
+    document.getElementById('saForm').hidden = false; document.getElementById('saAsk').hidden = false;
+    document.getElementById('saSent').hidden = true;
+    render(true);
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ── Send results ─────────────────────────────────────
+  var form = document.getElementById('saForm');
+  var statusBox = document.getElementById('saStatus');
+  var submit = document.getElementById('saSubmit');
+  var submitLabel = document.getElementById('saSubmitLabel');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+  var pending = false;
+
+  function val(id) { return (document.getElementById(id).value || '').trim(); }
+  function fieldErr(id, errId, msg) {
+    var i = document.getElementById(id), e = document.getElementById(errId);
+    if (msg) { i.setAttribute('aria-invalid', 'true'); e.textContent = msg; e.classList.add('on'); }
+    else { i.removeAttribute('aria-invalid'); e.textContent = ''; e.classList.remove('on'); }
+  }
+  function status(kind, msg) {
+    statusBox.innerHTML = '';
+    if (!msg) return;
+    var d = document.createElement('div');
+    d.className = 'alert ' + (kind === 'wait' ? 'alert-wait' : 'alert-error');
+    d.textContent = msg; statusBox.appendChild(d);
+  }
+
+  function notesText() {
+    var lines = ['Self-audit score: ' + current.score + '/12 (' + current.band + ')'];
+    QS.forEach(function (q) { lines.push((q.stage || (q.key === 'volume' ? 'Inquiries/month' : 'Typical job')) + ': ' + answers[q.key].label); });
+    if (current.weak.length) lines.push('Biggest leaks: ' + current.weak.join(', '));
+    return lines.join('\n');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (pending || !current) return;
+    var bad = null;
+    if (!val('sa-name')) { fieldErr('sa-name', 'sa-e-name', 'Please enter your name.'); bad = bad || 'sa-name'; } else fieldErr('sa-name', 'sa-e-name');
+    if (!EMAIL_RE.test(val('sa-email'))) { fieldErr('sa-email', 'sa-e-email', 'Please enter a valid email address.'); bad = bad || 'sa-email'; } else fieldErr('sa-email', 'sa-e-email');
+    if (bad) { status('error', 'Please check the highlighted fields.'); document.getElementById(bad).focus(); return; }
+
+    pending = true; submit.disabled = true; submitLabel.textContent = 'Sending…'; status('wait', 'Sending your results…');
+    var payload = {
+      entity: 'ARAI', dba: 'Another Realm Consulting', source: 'web:audit',
+      name: val('sa-name'), email: val('sa-email'), phone: val('sa-phone'),
+      business_name: val('sa-business'),
+      service_wanted: 'Self-audit follow-up (' + current.score + '/12)',
+      notes: notesText(),
+      self_audit_score: current.score,
+      self_audit_answers: Object.keys(answers).reduce(function (o, k) { o[k] = answers[k].v; return o; }, {}),
+      _hp: val('sa-hp')
+    };
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (res) { return res.json().catch(function () { return null; }).then(function (d) { return { ok: res.ok, status: res.status, d: d }; }); })
+      .then(function (r) {
+        pending = false;
+        if (r.ok && (!r.d || r.d.ok !== false)) {
+          form.hidden = true; document.getElementById('saAsk').hidden = true; status(); var s = document.getElementById('saSent'); s.hidden = false; s.focus();
+          return;
+        }
+        submit.disabled = false; submitLabel.textContent = 'Send my results to Andrew';
+        status(r.status === 429 ? 'wait' : 'error', r.status === 429
+          ? 'Lots of requests from your connection just now. Please wait a moment and try again, or text (786) 304-2378.'
+          : 'Sorry, that didn’t go through. Please try again, or text (786) 304-2378.');
+      })
+      .catch(function () {
+        pending = false; submit.disabled = false; submitLabel.textContent = 'Send my results to Andrew';
+        status('error', 'We couldn’t reach our server. Please check your connection, or text (786) 304-2378.');
+      });
+  });
+
+  render(false);
 })();
 </script>
 </body>
